@@ -1,0 +1,6 @@
+# Pin every package you use with == (for example numpy==<version>), so that the code runs from a
+# clean virtual environment with: pip install -r requirements.txt   (Section 5.1)
+#
+# Allowed: standard scientific packages for data handling, numerics, plotting, mapping and HTTP
+# requests, for example numpy, pandas, scipy, matplotlib, plotly, folium, polyline, requests.
+# Not allowed: optimisation solvers and VRP libraries (rule 10).
