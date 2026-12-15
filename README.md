@@ -1,13 +1,21 @@
 # IE 430 - Group <nn>
 
+> [!WARNING]
+> **A mistake made by an AI agent is your mistake.** You may use AI coding agents, but your group answers
+> for every line they write and every number they produce. Review every change before you commit it,
+> run `evaluate.py` on every solution you report, and check every result against the evidence. If an
+> agent imports a forbidden solver library, the rule is broken (rule 10). If it invents or edits a tool
+> result, that is a breach of academic integrity (Section 6). If it gets the problem semantics wrong,
+> your results are wrong. "The agent did it" is not an excuse. Every member must be able to explain all
+> of the code and every number in your reports (Section 2.1).
+
 Term project of IE 430 Logistics Systems Planning and Design (Sabancı University): vehicle routing
 heuristics of your own, compared with the heuristic solver of the SML Lab VRP Solver.
 
-> **Before you start.** This repository was created from the course template. Name it
-> `ie430-group-<nn>` (your group number), keep it **private**, add all group members, and add the
-> teaching assistant's GitHub account, `furkankyildirim`, as a collaborator. Then fill in the
-> parts in angle brackets below and delete this note. The rules, the tool, the evidence protocol and
-> the deadlines are in the Student Documentation; section numbers below refer to it.
+**Use the [SML Lab VRP Solver](https://sml-vrp-solver.sabanciuniv.edu) web software** to compare your
+results against, and use it as guidance: its costs show how good your solutions are, and its routes show
+what a good solution looks like. It is your benchmark, not a substitute for your own heuristic (rule 3).
+Use only the heuristic solver.
 
 ## Group
 
@@ -18,49 +26,40 @@ heuristics of your own, compared with the heuristic solver of the SML Lab VRP So
 
 Who did what in each phase: see [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
-## Setup
-
-Python 3.10 or newer. From a clean virtual environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-## How to run everything
-
-One command re-creates each table and figure of a report (Section 7.4). Fill in one row per reported
-table or figure, and name the seed and the time limit if the command needs them.
-
-| Table or figure in the report | Command |
-|---|---|
-| <for example: Phase 1, time-limit study> | `<command>` |
-
-## Results at a glance
-
-| Phase | Map | Method | Time limit | Cost | Gap to best known | Routes | Checker OK |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
-
 ## Repository layout
 
 | Folder or file | Content |
 |---|---|
-| `instance/` | the instance files provided by the instructor; do not edit them |
-| `matrices/` | your distance and duration matrices, with the date you built them (Section 7.1) |
-| `phase1/`, `phase2/`, `phase3/` | code and results of each phase, as described in the phase documentation |
-| `competition/` | solution file and run log of each in-class competition |
-| `tools/` | `build_matrices.py`, `checker.py`, `visualize.py`, `parse_tool_response.py` |
-| `figures/` | all figures (PNG for the reports, interactive HTML for maps) |
-| `evidence/` | everything taken from the SML Lab VRP Solver, and `runs.csv` (Section 6) |
-| `report/` | the phase reports and the final report as PDF |
+| `IE 430 Student Documentation.pdf` | the rules that hold in all phases |
+| `phase1/`, `phase2/`, `phase3/` | the documentation and the instance files of each phase, released phase by phase, and your work for that phase |
+| `evaluate.py` | the evaluator that the instructor team uses to check and rank every solution |
 
-## Before each deadline (Section 10)
+Do not edit the instance files: changing coordinates, demands, windows or the fleet invalidates all your
+results (rule 5).
 
-- [ ] Everything is pushed, and `git tag phase<k>` is pushed (`git push origin phase<k>`).
-- [ ] The report PDF, with the contribution statement, is in `report/`.
-- [ ] Every tool run has its evidence files and a row in `evidence/runs.csv`.
-- [ ] `tools/checker.py` confirms every solution you report, and your matrices match the tool's costs.
-- [ ] Every member has commits in this phase and has run at least 1/n of the tool runs (`executedBy`).
-- [ ] The repository is shared with `furkankyildirim` and with all group members.
+## Solution format
+
+Every solution you report or submit in a competition is a JSON file with one route per used vehicle.
+The customers are listed in visiting order; the vehicle's depot is the first and the last stop and is not
+listed. IDs are strings, exactly as in the instance file.
+
+```json
+{
+  "routes": [
+    { "vehicle": "V1", "customers": ["12", "5", "33"] },
+    { "vehicle": "V2", "customers": ["7", "1", "48", "20"] }
+  ]
+}
+```
+
+Each vehicle has at most one route, and each customer is on exactly one route. Other keys (seed, time
+limit, method) may be added; the evaluator ignores them.
+
+## Evaluator
+
+```bash
+python evaluate.py phase1/euclidean_instance.txt solution.json
+python evaluate.py phase1/geographic_instance.txt solution.json --distances <dist.csv> --durations <time.csv>
+```
+
+Matrix CSV: header `id,<id 1>,<id 2>,...`, then one row `<from id>,<values...>` per depot and customer.
